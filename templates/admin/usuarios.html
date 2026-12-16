@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block titulo %}Usuários{% endblock %}
+{% block conteudo %}
+<h1 style="font-size:26px;margin-bottom:6px">Usuários</h1>
+<p class="dica" style="margin:0 0 18px">Quem pode entrar no painel. Funcionários cadastram produtos; administradores também gerenciam os usuários.</p>
+<div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start" id="grade">
+<div class="caixa" style="padding:6px 22px">
+{% for u in usuarios %}
+<div style="display:flex;justify-content:space-between;gap:14px;align-items:center;padding:14px 0;{{ 'border-top:1px solid var(--line)' if not loop.first }};flex-wrap:wrap">
+<div><div style="font-weight:700;color:var(--navy)">{{ u.nome }} {% if u.admin %}<span class="selo dest">Administrador</span>{% endif %}</div><div class="dica">{{ u.email }}</div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<form method="post" action="{{ url_for('admin_redefinir_senha', uid=u.id) }}" style="display:flex;gap:6px;margin:0">
+<input type="hidden" name="csrf" value="{{ csrf() }}">
+<input type="password" name="senha" placeholder="Nova senha" minlength="8" required aria-label="Nova senha para {{ u.nome }}" style="width:140px;padding:7px 10px;font-size:13px">
+<button class="btn btn-line btn-sm" type="submit">Redefinir</button></form>
+{% if u.id != usuario_atual().id %}
+<form method="post" action="{{ url_for('admin_excluir_usuario', uid=u.id) }}" data-msg="Remover o acesso de {{ u.nome }}?" onsubmit="return confirm(this.dataset.msg)" style="margin:0">
+<input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn btn-perigo btn-sm" type="submit">Remover</button></form>
+{% endif %}
+</div>
+</div>
+{% endfor %}
+</div>
+<form method="post" class="caixa" style="display:grid;gap:14px">
+<input type="hidden" name="csrf" value="{{ csrf() }}">
+<h2 style="font-size:18px">Novo usuário</h2>
+<label>Nome<input type="text" name="nome" required placeholder="Ex.: Ana"></label>
+<label>E-mail<input type="email" name="email" required></label>
+<label>Senha inicial <span class="dica">Pelo menos 8 caracteres. A pessoa pode trocar depois.</span><input type="text" name="senha" minlength="8" required autocomplete="off"></label>
+<label class="check"><input type="checkbox" name="admin" value="1"> Administrador</label>
+<button class="btn btn-red" type="submit">Criar usuário</button>
+</form>
+</div>
+<style>@media (max-width:820px){ #grade{grid-template-columns:1fr!important}}</style>
+{% endblock %}

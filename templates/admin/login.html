@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block conteudo %}
+<div class="caixa" style="max-width:420px;margin:40px auto 0;padding:30px">
+<h1 style="font-size:24px;margin-bottom:6px">Entrar no painel</h1>
+<p class="dica" style="margin:0 0 22px">Área dos funcionários da Bakôka para cadastrar e atualizar produtos.</p>
+<form method="post" style="display:grid;gap:16px">
+<input type="hidden" name="csrf" value="{{ csrf() }}">
+<label>E-mail<input type="email" name="email" autocomplete="username" required autofocus></label>
+<label>Senha<input type="password" name="senha" autocomplete="current-password" required></label>
+<button class="btn btn-red" type="submit" style="width:100%;min-height:48px">Entrar</button>
+</form>
+<p class="dica" style="margin:18px 0 0;text-align:center">Esqueceu a senha? Peça para o administrador redefinir.</p>
+</div>
+{% endblock %}

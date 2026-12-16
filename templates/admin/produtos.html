@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% block titulo %}Produtos{% endblock %}
+{% block conteudo %}
+<style>
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.filtro{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filtro input{flex:1 1 220px;max-width:340px}
+.filtro select{flex:0 1 230px}
+.linha{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.linha:first-child{border-top:0}
+.linha img{width:72px;height:72px;object-fit:contain;border-radius:12px;background:#F7F7F9;border:1px solid var(--line)}
+.linha.oculto img{opacity:.45}
+.nome{font-weight:700;color:var(--navy);font-size:16px}
+.meta{font-size:13px;color:var(--muted);margin-top:2px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.acoes form{margin:0}
+@media (max-width:720px){.linha{grid-template-columns:60px minmax(0,1fr)}.linha img{width:60px;height:60px}.acoes{grid-column:1/-1;justify-content:flex-start}}
+</style>
+<div class="cab">
+<div><h1 style="font-size:26px">Produtos</h1><p class="dica" style="margin:4px 0 0">{{ visiveis }} no site · {{ total - visiveis }} oculto{{ 's' if total - visiveis != 1 }} · {{ total }} no total</p></div>
+<a class="btn btn-red" href="{{ url_for('admin_novo') }}">+ Novo produto</a>
+</div>
+<form class="filtro" method="get">
+<input type="search" name="q" value="{{ busca }}" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome">
+<select name="cat" aria-label="Categoria" onchange="this.form.submit()">
+<option value="">Todas as categorias</option>
+{% for c in categorias %}<option {{ 'selected' if c == cat }}>{{ c }}</option>{% endfor %}
+</select>
+<button class="btn btn-line" type="submit">Buscar</button>
+{% if busca or cat %}<a class="btn btn-line" href="{{ url_for('admin_produtos') }}">Limpar</a>{% endif %}
+</form>
+<div class="caixa" style="padding:6px 22px">
+{% for p in produtos %}
+<div class="linha {{ '' if p.ativo else 'oculto' }}">
+<img src="{{ url_for('foto_produto', pid=p.id, v=p.foto_versao) }}" alt="">
+<div>
+<div class="nome">{{ p.nome }}</div>
+<div class="meta">{{ p.categoria }}{% if p.descricao %} · {{ p.descricao }}{% endif %}</div>
+<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+{% if p.ativo %}<span class="selo on">No site</span>{% else %}<span class="selo off">Oculto</span>{% endif %}
+{% if p.destaque %}<span class="selo dest">Destaque</span>{% endif %}
+{% if p.atualizado_por %}<span class="dica">Atualizado por {{ p.atualizado_por }}</span>{% endif %}
+</div>
+</div>
+<div class="acoes">
+<form method="post" action="{{ url_for('admin_alternar', pid=p.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="campo" value="ativo">
+<button class="btn btn-line btn-sm" type="submit">{{ 'Ocultar (acabou)' if p.ativo else 'Mostrar no site' }}</button></form>
+<form method="post" action="{{ url_for('admin_alternar', pid=p.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="campo" value="destaque">
+<button class="btn btn-line btn-sm" type="submit">{{ 'Tirar destaque' if p.destaque else 'Destacar' }}</button></form>
+<a class="btn btn-navy btn-sm" href="{{ url_for('admin_editar', pid=p.id) }}">Editar</a>
+<form method="post" action="{{ url_for('admin_excluir', pid=p.id) }}" data-msg="Excluir “{{ p.nome }}” de vez? Isso não pode ser desfeito. Se o produto só acabou no estoque, use Ocultar." onsubmit="return confirm(this.dataset.msg)"><input type="hidden" name="csrf" value="{{ csrf() }}">
+<button class="btn btn-perigo btn-sm" type="submit">Excluir</button></form>
+</div>
+</div>
+{% else %}
+<p class="dica" style="padding:20px 0;margin:0;text-align:center">Nenhum produto encontrado.</p>
+{% endfor %}
+</div>
+<p class="dica" style="margin-top:14px"><b>Dica:</b> se um produto acabou no estoque, use <b>Ocultar</b>. Ele some do site, mas fica salvo aqui para voltar quando chegar de novo.</p>
+{% endblock %}

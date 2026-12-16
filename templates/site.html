@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bakôka Med Center | Artigos médicos e ortopédicos em Paulo Afonso e Delmiro Gouveia</title>
+<meta name="description" content="Fraldas, curativos, ortopédicos, inaladores e produtos para clínicas. Lojas em Paulo Afonso (BA) e Delmiro Gouveia (AL), com atendimento pelo WhatsApp.">
+<meta property="og:title" content="Bakôka Med Center">
+<meta property="og:description" content="Artigos médicos e ortopédicos em Paulo Afonso e Delmiro Gouveia.">
+<meta property="og:image" content="{{ url_for('static', filename='img/logo.png', _external=True) }}">
+<link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E10916;--red-d:#B8000E;--navy:#1B2A4A;--bg:#F6F6F8;--line:#E4E5EA;--muted:#5B6070}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#14161C;background:var(--bg);line-height:1.55}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.1}
+h2{font-size:clamp(30px,4vw,44px);font-weight:900;letter-spacing:-.5px;color:var(--navy)}
+.kicker{font-family:Montserrat,sans-serif;font-weight:800;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin:0 0 10px}
+section{padding:88px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:13px 22px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:2px solid transparent;cursor:pointer;font-family:Montserrat,sans-serif;transition:background .15s,transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-d)}
+.btn-white{background:#fff;color:var(--red)}
+.btn-outline{border-color:rgba(255,255,255,.6);color:#fff}.btn-outline:hover{background:rgba(255,255,255,.1)}
+.btn-line{border-color:var(--line);color:var(--navy);background:#fff}.btn-line:hover{border-color:var(--navy)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.cat{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
+.cat:hover,.cat:focus-visible{border-color:var(--red);transform:translateY(-2px)}
+.cat .ico{width:52px;height:52px;border-radius:14px;background:#FDE8EA;color:var(--red);display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.cat strong{font-family:Montserrat,sans-serif;font-size:18px;color:var(--navy)}
+.cat .sub{font-size:14px;color:var(--muted)}
+.cat .qtd{font-size:13px;font-weight:600;color:var(--red);margin-top:4px}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:10px 16px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.busca{flex:1 1 240px;min-width:200px;max-width:340px;margin-left:auto;position:relative}
+.busca input{width:100%;font:inherit;font-size:15px;padding:12px 16px 12px 42px;border:1.5px solid var(--line);border-radius:999px;background:#fff;min-height:46px}
+.busca input:focus{outline:none;border-color:var(--red)}
+.busca svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.prod{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.prod img{width:100%;aspect-ratio:4/5;object-fit:contain;background:#fff}
+.pbody{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pbody .pcat{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--red)}
+.pbody h3{font-size:18px;color:var(--navy)}
+.pbody p{margin:0 0 10px;font-size:14px;color:var(--muted);flex:1}
+.vazio{background:#fff;border:1px dashed var(--line);border-radius:20px;padding:40px;text-align:center;color:var(--muted)}
+.lojas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.loja{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.lhead{display:flex;gap:12px;align-items:center}
+.lhead h3{font-size:26px;color:var(--navy)}
+.tag{background:var(--red);color:#fff;font-family:Montserrat,sans-serif;font-weight:800;font-size:13px;border-radius:8px;padding:5px 9px}
+.info{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;font-size:15px}
+.info span{display:block;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.lbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.nav a.link{text-decoration:none;font-weight:600;font-size:15px;color:var(--navy)}.nav a.link:hover{color:var(--red)}
+.nav .links{display:flex;gap:26px}
+dialog::backdrop{background:rgba(27,42,74,.6)}
+.opt{display:flex;gap:14px;align-items:center;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;text-decoration:none;color:#14161C;min-height:44px}
+.opt:hover{border-color:var(--red);background:#FFF6F6}
+[hidden]{display:none!important}
+@media (max-width:860px){.nav .links{display:none}section{padding:68px 0}.busca{margin-left:0;max-width:none}}
+</style>
+</head>
+<body>
+{% set zap %}<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 7.4c.3-.5.6-.5.9-.5h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .5-.1.7l-.6.7c-.1.1-.2.3 0 .5.6 1.1 1.6 2 2.7 2.6.2.1.4.1.5-.1l.7-.8c.2-.2.4-.2.6-.1l1.9.9c.2.1.3.3.3.5 0 .6-.2 1.3-.7 1.7-.6.5-1.5.7-2.4.4-2.5-.8-4.6-2.8-5.6-5.2-.3-.9-.2-1.9.3-2.5z" fill="currentColor"/></svg>{% endset %}
+{% set icones = {
+  "Fraldas": '<path d="M3 7h18l-2 6a7 7 0 0 1-14 0z"/><path d="M8 7v3M16 7v3"/>',
+  "Curativos e feridas": '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-30 12 12)"/><path d="M10.5 11h.01M13.5 13h.01M12 12h.01"/>',
+  "Primeiros socorros": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M12 10.5v6M9 13.5h6"/>',
+  "Ortopédicos": '<path d="M8 3v6a4 4 0 0 0 8 0V3"/><path d="M8 21v-6M16 21v-6M8 13h8"/>',
+  "Massageadores": '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  "Inaladores": '<path d="M7 21h10M9 21v-6a3 3 0 0 1 6 0v6"/><path d="M12 9V6M9 4c1-1 5-1 6 0"/>',
+  "Sapatos e Crocs": '<path d="M3 16c0-3 2-5 5-5l3-4 3 2-1 3c3 0 8 1 8 4v2H3z"/>',
+  "Conforto e apoio": '<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M7 12h10"/>',
+  "Para clínicas": '<path d="M4 21V8l8-5 8 5v13"/><path d="M12 9v6M9 12h6M9 21v-3h6v3"/>'
+} %}
+
+<header style="background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10">
+<div class="wrap nav" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px">
+<a href="#inicio" style="display:flex;align-items:center;gap:12px;text-decoration:none" aria-label="Bakôka Med Center, início">
+<img src="{{ url_for('static', filename='img/logo.png') }}" alt="" style="width:48px;height:48px;border-radius:12px">
+<span style="font-family:Montserrat,sans-serif;line-height:1.05"><strong style="display:block;font-size:20px;font-weight:900;color:var(--red)">Bakôka</strong><span style="font-size:12px;font-weight:700;letter-spacing:2px;color:var(--navy)">MED CENTER</span></span>
+</a>
+<nav style="display:flex;align-items:center;gap:26px">
+<span class="links"><a class="link" href="#produtos">Produtos</a><a class="link" href="#clinicas">Para clínicas</a><a class="link" href="#lojas">Nossas lojas</a></span>
+<a class="btn btn-red" href="#lojas" style="min-height:44px;padding:10px 18px;font-size:14px">{{ zap }}Fale conosco</a>
+</nav>
+</div>
+</header>
+
+<section id="inicio" style="background:var(--red);color:#fff;padding:64px 0 80px;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:60px solid rgba(255,255,255,.08)"></div>
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center;position:relative">
+<div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:22px">
+<p class="kicker" style="color:#FFD5D8;margin:0">Paulo Afonso · Delmiro Gouveia</p>
+<h1 style="font-size:clamp(38px,5.2vw,64px);font-weight:900;letter-spacing:-1px">Artigos médicos e ortopédicos para cuidar de quem você ama.</h1>
+<p style="margin:0;font-size:18px;color:#FFE3E5;max-width:540px">Fraldas, curativos, ortopédicos, inaladores e itens de conforto para casa, além de produtos para clínicas, consultórios e laboratórios.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a class="btn btn-white" href="#produtos">Ver produtos</a>
+<a class="btn btn-outline" href="#lojas">{{ zap }}Falar no WhatsApp</a>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:22px;margin-top:6px;font-size:15px;color:#FFE3E5">
+{% for t in ["Duas lojas na região", "Atendimento pelo WhatsApp", "Distribuidor para clínicas"] %}
+<span style="display:inline-flex;gap:8px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7L9 18l-5-5"/></svg>{{ t }}</span>
+{% endfor %}
+</div>
+</div>
+{% if destaques %}
+<div style="flex:1 1 400px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+{% for p in destaques %}
+<img src="{{ url_for('foto_produto', pid=p.id, v=p.foto_versao) }}" alt="{{ p.nome }}" style="width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:20px;background:#fff{% if loop.index == 2 %};margin-top:36px{% elif loop.index == 3 %};margin-top:-36px{% endif %}">
+{% endfor %}
+</div>
+{% endif %}
+</div>
+</section>
+
+<section id="categorias">
+<div class="wrap" style="display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+<div><p class="kicker">Categorias</p><h2>O que você procura?</h2></div>
+<p style="margin:0;max-width:420px;color:var(--muted)">Toque em uma categoria para ver os produtos. Não achou? Fale com a loja mais perto de você.</p>
+</div>
+<div class="cats">
+{% for nome, sub in categorias %}
+<button type="button" class="cat" data-filtrar="{{ nome }}">
+<span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icones[nome]|safe }}</svg></span>
+<strong>{{ nome }}</strong><span class="sub">{{ sub }}</span>
+<span class="qtd">{% if contagem[nome] %}{{ contagem[nome] }} produto{{ 's' if contagem[nome] != 1 }}{% else %}Consulte pelo WhatsApp{% endif %}</span>
+</button>
+{% endfor %}
+</div>
+</div>
+</section>
+
+<section id="produtos" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+<div class="wrap" style="display:flex;flex-direction:column;gap:28px">
+<div><p class="kicker">Catálogo</p><h2>Nossos produtos</h2></div>
+<div class="filtros">
+<button type="button" class="chip" data-chip="" aria-pressed="true">Todos</button>
+{% for nome, sub in categorias %}{% if contagem[nome] %}<button type="button" class="chip" data-chip="{{ nome }}" aria-pressed="false">{{ nome }}</button>{% endif %}{% endfor %}
+<label class="busca"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar produto</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input type="search" id="busca" placeholder="Buscar produto"></label>
+</div>
+<div class="prods" id="lista">
+{% for p in produtos %}
+<article class="prod" data-cat="{{ p.categoria }}" data-nome="{{ (p.nome ~ ' ' ~ p.descricao)|lower }}">
+<img src="{{ url_for('foto_produto', pid=p.id, v=p.foto_versao) }}" alt="{{ p.nome }}" loading="lazy">
+<div class="pbody"><span class="pcat">{{ p.categoria }}</span><h3>{{ p.nome }}</h3><p>{{ p.descricao }}</p>
+<button type="button" class="btn btn-red quero" data-item="{{ p.nome }}" data-tipo="produto" data-img="{{ url_for('foto_produto', pid=p.id, v=p.foto_versao, _external=True) }}" style="width:100%">{{ zap }}Quero este</button></div>
+</article>
+{% endfor %}
+</div>
+<div class="vazio" id="vazio" hidden>
+<p style="margin:0 0 14px">Não encontramos esse produto no site, mas a loja pode ter. Pergunte!</p>
+<button type="button" class="btn btn-red quero" id="perguntar" data-item="" data-tipo="busca">{{ zap }}Perguntar no WhatsApp</button>
+</div>
+</div>
+</section>
+
+<section id="clinicas" style="background:var(--navy);color:#fff">
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<p class="kicker" style="color:#FF8A92;margin:0">Para profissionais</p>
+<h2 style="color:#fff">Distribuidor para clínicas, consultórios e laboratórios</h2>
+<p style="margin:0;font-size:17px;color:#C9D1E0">Produtos para higienização, esterilização e cuidado com feridas, com atendimento direto para o seu negócio.</p>
+<ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+{% for t in ["Água destilada 5L", "Água para autoclave", "Detergente enzimático", "Curativos avançados"] %}<li style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px 14px">{{ t }}</li>{% endfor %}
+</ul>
+<div><button type="button" class="btn btn-red quero" data-item="orçamento para clínica ou consultório" data-tipo="orcamento">{{ zap }}Pedir orçamento</button></div>
+</div>
+<div style="flex:1 1 340px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+<img src="{{ url_for('static', filename='img/agua-destilada.jpg') }}" alt="Água destilada 5 litros" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px">
+<img src="{{ url_for('static', filename='img/fortzyme.jpg') }}" alt="Detergente enzimático Fortzyme Plus" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;margin-top:40px">
+</div>
+</div>
+</section>
+
+<section id="lojas">
+<div class="wrap" style="display:flex;flex-direction:column;gap:36px">
+<div><p class="kicker">Nossas lojas</p><h2>Duas lojas perto de você</h2></div>
+<div class="lojas">
+{% for l in lojas %}
+<article class="loja">
+<div class="lhead"><span class="tag">{{ l.uf }}</span><h3>{{ l.cidade }}</h3></div>
+<ul class="info">
+<li><span>Endereço</span>{{ l.endereco }}<br>{{ l.cidade }}, {{ l.uf }}</li>
+<li><span>Horário</span>{{ l.horario|join('<br>'|safe) }}</li>
+<li><span>WhatsApp</span>{{ l.whats_txt }}</li>
+{% if l.tel %}<li><span>Telefone</span><a href="tel:+55{{ l.tel|replace('(','')|replace(')','')|replace(' ','')|replace('-','') }}">{{ l.tel }}</a></li>{% endif %}
+</ul>
+<div class="lbtns">
+<a class="btn btn-red" href="https://wa.me/{{ l.whats }}?text={{ 'Olá! Vim pelo site da Bakôka.'|urlencode }}" target="_blank" rel="noopener">{{ zap }}Chamar no WhatsApp</a>
+<a class="btn btn-line" href="{{ l.mapa }}" target="_blank" rel="noopener">Como chegar</a>
+</div>
+</article>
+{% endfor %}
+</div>
+</div>
+</section>
+
+<footer style="background:#0F1830;color:#AEB7C8;font-size:14px">
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding-top:32px;padding-bottom:32px">
+<span style="display:flex;align-items:center;gap:10px"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" style="width:36px;height:36px;border-radius:9px"><strong style="color:#fff;font-family:Montserrat,sans-serif">Bakôka Med Center</strong></span>
+<a href="https://www.instagram.com/bakokamedcenterpa/" style="color:#fff">@bakokamedcenterpa</a>
+</div>
+<div style="border-top:1px solid rgba(255,255,255,.08)">
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:16px;padding-bottom:16px;font-size:13px">
+<span>© {{ 2026 }} Bakôka Med Center</span>
+{% if credito_link %}<a href="{{ credito_link }}" target="_blank" rel="noopener" style="color:#AEB7C8">Site feito por Lenilton</a>{% else %}<span>Site feito por Lenilton</span>{% endif %}
+</div>
+</div>
+</footer>
+
+<dialog id="escolha" aria-labelledby="esc-t" style="border:0;border-radius:22px;padding:0;width:min(420px,calc(100vw - 32px));font-family:Inter,system-ui,sans-serif">
+<div style="padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+<h2 id="esc-t" style="font-size:22px;color:var(--navy)">Qual loja fica mais perto de você?</h2>
+<button type="button" id="fechar" aria-label="Fechar" style="flex:none;width:44px;height:44px;border-radius:999px;border:0;background:var(--bg);font-size:22px;cursor:pointer;color:var(--navy)">×</button>
+</div>
+<p id="esc-item" style="margin:0;font-size:15px;color:var(--muted)"></p>
+{% for l in lojas %}
+<a class="opt" data-num="{{ l.whats }}" href="#"><span class="tag">{{ l.uf }}</span><span style="flex:1"><strong>{{ l.cidade }}</strong><br><span style="font-size:13px;color:var(--muted)">{{ l.endereco.split(',')[0] }}, {{ l.endereco.split(',')[1] }}</span></span><span style="color:#1F8A4C;display:inline-flex">{{ zap }}</span></a>
+{% endfor %}
+</div>
+</dialog>
+
+<script>
+(function(){
+  /* --- botões "Quero este" e "Pedir orçamento": abrem a escolha da loja --- */
+  var dlg = document.getElementById('escolha');
+  function abrir(b){
+    var item = b.dataset.item, tipo = b.dataset.tipo, img = b.dataset.img, txt, rotulo;
+    if (tipo === 'produto') { txt = 'Olá! Vi no site da Bakôka e tenho interesse neste produto: ' + item + '. Tem disponível?' + (img ? '\n\nFoto: ' + img : ''); rotulo = 'Produto: ' + item; }
+    else if (tipo === 'orcamento') { txt = 'Olá! Vi no site da Bakôka e gostaria de um orçamento para clínica ou consultório.'; rotulo = 'Orçamento para clínica ou consultório'; }
+    else if (tipo === 'busca') { txt = 'Olá! Vi no site da Bakôka e queria saber se vocês têm: ' + item + '.'; rotulo = 'Procurando: ' + item; }
+    else { txt = 'Olá! Vi no site da Bakôka e gostaria de saber mais sobre: ' + item + '.'; rotulo = 'Categoria: ' + item; }
+    document.getElementById('esc-item').textContent = rotulo;
+    document.querySelectorAll('.opt').forEach(function(o){ o.href = 'https://wa.me/' + o.dataset.num + '?text=' + encodeURIComponent(txt); o.target = '_blank'; o.rel = 'noopener'; });
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  document.addEventListener('click', function(e){ var b = e.target.closest('.quero'); if (b) abrir(b); });
+  document.getElementById('fechar').addEventListener('click', function(){ dlg.close(); });
+  dlg.addEventListener('click', function(e){ if (e.target === dlg) dlg.close(); });
+
+  /* --- filtro por categoria e busca no catálogo --- */
+  var cat = '', termo = '';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#lista .prod'));
+  var chips = document.querySelectorAll('.chip');
+  var vazio = document.getElementById('vazio'), perguntar = document.getElementById('perguntar');
+  function semAcento(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function aplicar(){
+    var t = semAcento(termo), n = 0;
+    cards.forEach(function(c){
+      var ok = (!cat || c.dataset.cat === cat) && (!t || semAcento(c.dataset.nome).indexOf(t) > -1);
+      c.hidden = !ok; if (ok) n++;
+    });
+    chips.forEach(function(ch){ ch.setAttribute('aria-pressed', ch.dataset.chip === cat ? 'true' : 'false'); });
+    vazio.hidden = n > 0;
+    perguntar.dataset.item = termo || cat || 'um produto';
+    perguntar.dataset.tipo = termo ? 'busca' : 'categoria';
+  }
+  chips.forEach(function(ch){ ch.addEventListener('click', function(){ cat = ch.dataset.chip; aplicar(); }); });
+  document.getElementById('busca').addEventListener('input', function(e){ termo = e.target.value.trim(); aplicar(); });
+  document.querySelectorAll('[data-filtrar]').forEach(function(b){
+    b.addEventListener('click', function(){
+      cat = b.dataset.filtrar; termo = ''; document.getElementById('busca').value = ''; aplicar();
+      document.getElementById('produtos').scrollIntoView({behavior: 'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
