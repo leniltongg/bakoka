@@ -5,9 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bakôka Med Center | Artigos médicos e ortopédicos em Paulo Afonso e Delmiro Gouveia</title>
 <meta name="description" content="Fraldas, curativos, ortopédicos, inaladores e produtos para clínicas. Lojas em Paulo Afonso (BA) e Delmiro Gouveia (AL), com atendimento pelo WhatsApp.">
-<meta property="og:title" content="Bakôka Med Center">
-<meta property="og:description" content="Artigos médicos e ortopédicos em Paulo Afonso e Delmiro Gouveia.">
+<link rel="canonical" href="{{ url_for('inicio', _external=True) }}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Bakôka Med Center">
+<meta property="og:url" content="{{ url_for('inicio', _external=True) }}">
+<meta property="og:title" content="Bakôka Med Center | Artigos médicos e ortopédicos">
+<meta property="og:description" content="Fraldas, curativos, ortopédicos e produtos para clínicas. Lojas em Paulo Afonso (BA) e Delmiro Gouveia (AL).">
 <meta property="og:image" content="{{ url_for('static', filename='img/logo.png', _external=True) }}">
+<meta name="twitter:card" content="summary">
+{% if google_verificacao %}<meta name="google-site-verification" content="{{ google_verificacao }}">{% endif %}
+<script type="application/ld+json">{{ ld|tojson }}</script>
 <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -154,8 +162,8 @@ dialog::backdrop{background:rgba(27,42,74,.6)}
 {% for p in produtos %}
 <article class="prod" data-cat="{{ p.categoria }}" data-nome="{{ (p.nome ~ ' ' ~ p.descricao)|lower }}">
 <img src="{{ url_for('foto_produto', pid=p.id, v=p.foto_versao) }}" alt="{{ p.nome }}" loading="lazy">
-<div class="pbody"><span class="pcat">{{ p.categoria }}</span><h3>{{ p.nome }}</h3><p>{{ p.descricao }}</p>
-<button type="button" class="btn btn-red quero" data-item="{{ p.nome }}" data-tipo="produto" data-img="{{ url_for('foto_produto', pid=p.id, v=p.foto_versao, _external=True) }}" style="width:100%">{{ zap }}Quero este</button></div>
+<div class="pbody"><span class="pcat">{{ p.categoria }}</span><h3><a href="{{ url_for('produto', pid=p.id, slug=p.slug) }}" style="color:inherit;text-decoration:none">{{ p.nome }}</a></h3><p>{{ p.descricao }}</p>
+<button type="button" class="btn btn-red quero" data-item="{{ p.nome }}" data-tipo="produto" data-link="{{ url_for('produto', pid=p.id, slug=p.slug, _external=True) }}" style="width:100%">{{ zap }}Quero este</button></div>
 </article>
 {% endfor %}
 </div>
@@ -238,8 +246,8 @@ dialog::backdrop{background:rgba(27,42,74,.6)}
   /* --- botões "Quero este" e "Pedir orçamento": abrem a escolha da loja --- */
   var dlg = document.getElementById('escolha');
   function abrir(b){
-    var item = b.dataset.item, tipo = b.dataset.tipo, img = b.dataset.img, txt, rotulo;
-    if (tipo === 'produto') { txt = 'Olá! Vi no site da Bakôka e tenho interesse neste produto: ' + item + '. Tem disponível?' + (img ? '\n\nFoto: ' + img : ''); rotulo = 'Produto: ' + item; }
+    var item = b.dataset.item, tipo = b.dataset.tipo, link = b.dataset.link, txt, rotulo;
+    if (tipo === 'produto') { txt = 'Olá! Vi no site da Bakôka e tenho interesse neste produto: ' + item + '. Tem disponível?' + (link ? '\n' + link : ''); rotulo = 'Produto: ' + item; }
     else if (tipo === 'orcamento') { txt = 'Olá! Vi no site da Bakôka e gostaria de um orçamento para clínica ou consultório.'; rotulo = 'Orçamento para clínica ou consultório'; }
     else if (tipo === 'busca') { txt = 'Olá! Vi no site da Bakôka e queria saber se vocês têm: ' + item + '.'; rotulo = 'Procurando: ' + item; }
     else { txt = 'Olá! Vi no site da Bakôka e gostaria de saber mais sobre: ' + item + '.'; rotulo = 'Categoria: ' + item; }

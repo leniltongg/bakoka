@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% set link = url_for('produto', pid=p.id, slug=p.slug, _external=True) %}
+{% set foto = url_for('foto_produto', pid=p.id, v=p.foto_versao, _external=True) %}
+<title>{{ p.nome }} | {{ p.categoria }} | Bakôka Med Center, Paulo Afonso e Delmiro Gouveia</title>
+<meta name="description" content="{{ p.nome }}{% if p.descricao %}: {{ p.descricao }}{% endif %}. Disponível na Bakôka Med Center em Paulo Afonso (BA) e Delmiro Gouveia (AL). Peça pelo WhatsApp.">
+<link rel="canonical" href="{{ link }}">
+<meta property="og:type" content="product">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Bakôka Med Center">
+<meta property="og:url" content="{{ link }}">
+<meta property="og:title" content="{{ p.nome }} | Bakôka Med Center">
+<meta property="og:description" content="{{ p.descricao or p.categoria }}. Toque para ver e pedir pelo WhatsApp.">
+<meta property="og:image" content="{{ foto }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
+{% if google_verificacao %}<meta name="google-site-verification" content="{{ google_verificacao }}">{% endif %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "Product", "name": p.nome, "description": p.descricao or p.categoria, "image": foto,
+     "category": p.categoria, "url": link, "brand": {"@type": "Organization", "name": "Bakôka Med Center"}},
+    {"@type": "BreadcrumbList", "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Bakôka Med Center", "item": url_for('inicio', _external=True)},
+      {"@type": "ListItem", "position": 2, "name": p.categoria, "item": url_for('inicio', _external=True) ~ "#produtos"},
+      {"@type": "ListItem", "position": 3, "name": p.nome, "item": link}]}
+  ]} | tojson }}</script>
+<link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E10916;--red-d:#B8000E;--navy:#1B2A4A;--bg:#F6F6F8;--line:#E4E5EA;--muted:#5B6070}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#14161C;background:var(--bg);line-height:1.55}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:Montserrat,sans-serif;margin:0;line-height:1.15;color:var(--navy)}
+.topo{background:#fff;border-bottom:1px solid var(--line)}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:66px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Montserrat,sans-serif;font-weight:800;color:var(--navy)}
+.marca img{width:38px;height:38px;border-radius:10px}
+.voltar{font-weight:600;font-size:14px;color:var(--navy);text-decoration:none}
+.trilha{font-size:13px;color:var(--muted);margin:22px 0 14px}
+.trilha a{text-decoration:none}
+.trilha a:hover{text-decoration:underline}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.ficha img{width:100%;aspect-ratio:1;object-fit:contain;background:#F7F7F9;border-radius:14px}
+.cat{display:inline-block;font-size:13px;font-weight:600;color:var(--red-d);background:#FDECEE;padding:4px 10px;border-radius:999px}
+h1{font-size:clamp(26px,3.4vw,38px);margin:12px 0 10px}
+.desc{color:var(--muted);font-size:17px;margin:0 0 22px}
+.pedir{font-weight:600;color:var(--navy);margin:0 0 10px}
+.lojas{display:grid;gap:10px}
+.loja{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;text-decoration:none;background:#fff}
+.loja:hover{border-color:#1F8A4C;background:#F2FBF5}
+.uf{font:800 13px Montserrat,sans-serif;color:#fff;background:var(--navy);border-radius:8px;padding:6px 8px}
+.loja b{display:block;color:var(--navy)}
+.loja small{color:var(--muted)}
+.loja svg{margin-left:auto;color:#1F8A4C;flex:none}
+.mais{margin:40px 0 50px}
+.mais h2{font-size:22px;margin-bottom:16px}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#F7F7F9}
+.card span{display:block;padding:12px 14px;font-weight:600;color:var(--navy);font-size:15px}
+footer{background:#0F1830;color:#AEB7C8;font-size:14px;padding:24px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:760px){.ficha{grid-template-columns:1fr;padding:16px;gap:20px}.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+{% set zap %}<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg>{% endset %}
+<header class="topo"><div class="wrap">
+<a class="marca" href="{{ url_for('inicio') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt=""><span>Bakôka Med Center</span></a>
+<a class="voltar" href="{{ url_for('inicio') }}#produtos">Ver todos os produtos</a>
+</div></header>
+<main class="wrap">
+<nav class="trilha" aria-label="Você está em"><a href="{{ url_for('inicio') }}">Início</a> / <a href="{{ url_for('inicio') }}#produtos">{{ p.categoria }}</a> / {{ p.nome }}</nav>
+<article class="ficha">
+<img src="{{ url_for('foto_produto', pid=p.id, v=p.foto_versao) }}" alt="{{ p.nome }}">
+<div>
+<span class="cat">{{ p.categoria }}</span>
+<h1>{{ p.nome }}</h1>
+{% if p.descricao %}<p class="desc">{{ p.descricao }}</p>{% endif %}
+<p class="pedir">Pedir pelo WhatsApp da loja mais perto:</p>
+{% set msg = "Olá! Vi no site da Bakôka e tenho interesse neste produto: " ~ p.nome ~ ". Tem disponível?\n" ~ link %}
+<div class="lojas">
+{% for l in lojas %}
+<a class="loja" href="https://wa.me/{{ l.whats }}?text={{ msg|urlencode }}" target="_blank" rel="noopener">
+<span class="uf">{{ l.uf }}</span><span><b>{{ l.cidade }}</b><small>{{ l.endereco }}</small></span>{{ zap }}</a>
+{% endfor %}
+</div>
+</div>
+</article>
+{% if outros %}
+<section class="mais">
+<h2>Mais em {{ p.categoria }}</h2>
+<div class="grade">
+{% for o in outros %}<a class="card" href="{{ url_for('produto', pid=o.id, slug=o.slug) }}"><img src="{{ url_for('foto_produto', pid=o.id, v=o.foto_versao) }}" alt="{{ o.nome }}" loading="lazy"><span>{{ o.nome }}</span></a>{% endfor %}
+</div>
+</section>
+{% endif %}
+</main>
+<footer><div class="wrap">
+<span>Bakôka Med Center, lojas em Paulo Afonso (BA) e Delmiro Gouveia (AL)</span>
+{% if credito_link %}<a href="{{ credito_link }}" target="_blank" rel="noopener" style="color:#AEB7C8">Site feito por Lenilton</a>{% else %}<span>Site feito por Lenilton</span>{% endif %}
+</div></footer>
+</body>
+</html>

@@ -8,9 +8,12 @@ Variáveis de ambiente (configure no Railway):
   ADMIN_EMAIL    e-mail do primeiro administrador (criado só se não houver nenhum usuário)
   ADMIN_SENHA    senha desse primeiro administrador
   CREDITO_LINK   (opcional) link do "Site feito por Lenilton", ex.: https://wa.me/55...
+  GOOGLE_VERIFICACAO (opcional) código de verificação do Google Search Console (só o código)
 """
 import io
 import os
+import re
+import unicodedata
 import secrets
 import time
 from datetime import datetime, timezone
@@ -19,12 +22,15 @@ from functools import wraps
 from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    send_file, session, url_for)
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.middleware.proxy_fix import ProxyFix
 from PIL import Image, ImageOps
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
+# o Railway fica na frente do site (proxy): isso faz os links completos saírem com https
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 # ---------------------------------------------------------------- configuração
 db_url = os.environ.get("DATABASE_URL", "sqlite:///" + os.path.join(BASE, "bakoka.db"))
@@ -64,12 +70,35 @@ LOJAS = [
     {"uf": "BA", "cidade": "Paulo Afonso", "endereco": "R. São Francisco, 320, Centro",
      "whats": "5575992962262", "whats_txt": "(75) 99296-2262", "tel": "(75) 3281-2615",
      "horario": ["Seg a sex: 8h30 às 12h30 e 14h às 18h", "Sábado: 8h30 às 13h", "Domingo: fechado"],
+     "horas": ["Mo-Fr 08:30-12:30", "Mo-Fr 14:00-18:00", "Sa 08:30-13:00"],
      "mapa": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x709310589b84e45:0xb96e0609f78a785a"},
     {"uf": "AL", "cidade": "Delmiro Gouveia", "endereco": "R. Treze de Maio, 421, Centro",
      "whats": "5582999158651", "whats_txt": "(82) 99915-8651", "tel": None,
      "horario": ["Seg a sex: 8h30 às 12h30 e 14h às 18h", "Sábado: 9h às 13h", "Domingo: fechado"],
+     "horas": ["Mo-Fr 08:30-12:30", "Mo-Fr 14:00-18:00", "Sa 09:00-13:00"],
      "mapa": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x7092757d95bf4b3:0x9b5d3e9b8b9e0129"},
 ]
+
+
+def dados_estruturados():
+    """Ficha da empresa em JSON-LD: um código invisível que diz ao Google que isto é uma loja,
+    com endereço, telefone e horário de cada unidade."""
+    site = url_for("inicio", _external=True)
+    lojas = []
+    for l in LOJAS:
+        rua = l["endereco"].rsplit(",", 1)[0]
+        lojas.append({
+            "@type": "Store", "name": f"Bakôka Med Center {l['cidade']}",
+            "image": url_for("static", filename="img/logo.png", _external=True), "url": site,
+            "telephone": "+" + l["whats"],
+            "address": {"@type": "PostalAddress", "streetAddress": rua, "addressLocality": l["cidade"],
+                        "addressRegion": l["uf"], "addressCountry": "BR"},
+            "openingHours": l["horas"], "hasMap": l["mapa"],
+        })
+    return {"@context": "https://schema.org", "@type": "Organization", "name": "Bakôka Med Center",
+            "url": site, "logo": url_for("static", filename="img/logo.png", _external=True),
+            "description": "Artigos médicos, ortopédicos e produtos para clínicas em Paulo Afonso (BA) e Delmiro Gouveia (AL).",
+            "subOrganization": lojas}
 
 
 # ---------------------------------------------------------------- banco de dados
@@ -104,6 +133,12 @@ class Produto(db.Model):
     criado_em = db.Column(db.DateTime(timezone=True), default=agora)
     atualizado_em = db.Column(db.DateTime(timezone=True), default=agora, onupdate=agora)
     atualizado_por = db.Column(db.String(80), default="")
+
+    @property
+    def slug(self):
+        """Nome em formato de endereço: "Curativos com prata" vira "curativos-com-prata"."""
+        t = unicodedata.normalize("NFKD", self.nome).encode("ascii", "ignore").decode().lower()
+        return re.sub(r"[^a-z0-9]+", "-", t).strip("-") or "produto"
 
 
 def preparar_foto(arquivo_bytes):
@@ -204,7 +239,8 @@ def conferir_csrf():
             abort(400, "Formulário expirado. Volte, atualize a página e tente de novo.")
 
 
-app.jinja_env.globals.update(csrf=token_csrf, usuario_atual=usuario_atual)
+app.jinja_env.globals.update(csrf=token_csrf, usuario_atual=usuario_atual,
+                             google_verificacao=os.environ.get("GOOGLE_VERIFICACAO", ""))
 
 # limite simples de tentativas de login: 6 erros a cada 15 minutos por IP
 _tentativas = {}
@@ -228,6 +264,7 @@ def cabecalhos(resp):
     resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if request.path.startswith("/admin"):
         resp.headers["Cache-Control"] = "no-store"
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow"   # o painel nunca aparece no Google
     return resp
 
 
@@ -240,9 +277,46 @@ def inicio():
     contagem = {c: 0 for c in NOMES_CATEGORIAS}
     for p in produtos:
         contagem[p.categoria] = contagem.get(p.categoria, 0) + 1
-    return render_template("site.html", produtos=produtos, destaques=destaques,
+    return render_template("site.html", produtos=produtos, destaques=destaques, ld=dados_estruturados(),
                            categorias=CATEGORIAS, contagem=contagem, lojas=LOJAS,
                            credito_link=os.environ.get("CREDITO_LINK", ""))
+
+
+@app.route("/produto/<int:pid>-<slug>")
+@app.route("/produto/<int:pid>")
+def produto(pid, slug=None):
+    """Página de um produto: aparece no Google e é o link que vai no WhatsApp
+    (o WhatsApp mostra a prévia com a foto)."""
+    p = db.session.get(Produto, pid)
+    if not p or not p.ativo:
+        return redirect(url_for("inicio"))
+    if slug != p.slug:   # endereço sempre com o nome atual do produto
+        return redirect(url_for("produto", pid=p.id, slug=p.slug), 301)
+    outros = (Produto.query.filter(Produto.ativo.is_(True), Produto.categoria == p.categoria, Produto.id != p.id)
+              .order_by(Produto.destaque.desc(), Produto.nome).limit(4).all())
+    return render_template("produto.html", p=p, outros=outros, lojas=LOJAS,
+                           credito_link=os.environ.get("CREDITO_LINK", ""))
+
+
+@app.route("/robots.txt")
+def robots():
+    txt = f"User-agent: *\nDisallow: /admin\nAllow: /\n\nSitemap: {url_for('sitemap', _external=True)}\n"
+    return app.response_class(txt, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    """Lista de todas as páginas do site para o Google encontrar (atualiza sozinha)."""
+    produtos = Produto.query.filter_by(ativo=True).order_by(Produto.id).all()
+    ultima = max([p.atualizado_em for p in produtos if p.atualizado_em] or [agora()])
+    linhas = ['<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+              f"<url><loc>{url_for('inicio', _external=True)}</loc><lastmod>{ultima:%Y-%m-%d}</lastmod><priority>1.0</priority></url>"]
+    for p in produtos:
+        data = (p.atualizado_em or ultima).strftime("%Y-%m-%d")
+        linhas.append(f"<url><loc>{url_for('produto', pid=p.id, slug=p.slug, _external=True)}</loc><lastmod>{data}</lastmod><priority>0.7</priority></url>")
+    linhas.append("</urlset>")
+    return app.response_class("\n".join(linhas), mimetype="application/xml")
 
 
 @app.route("/produto/<int:pid>/foto.jpg")

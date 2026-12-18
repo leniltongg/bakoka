@@ -56,3 +56,17 @@ Abra http://localhost:5000 (site) e http://localhost:5000/admin (painel). Sem `D
 | Categorias | `app.py`, lista `CATEGORIAS` |
 | Visual do site | `templates/site.html` |
 | Visual do painel | `templates/admin/` |
+
+## Aparecer no Google
+
+O site já vem preparado:
+- Cada produto tem a própria página (`/produto/5-curativos-com-prata`), com título e descrição próprios. É também o link que vai no WhatsApp, com a foto na prévia.
+- `/sitemap.xml` lista todas as páginas e se atualiza sozinho quando um produto é cadastrado.
+- `/robots.txt` libera o site e esconde o painel `/admin`.
+- A página inicial tem a ficha da empresa para o Google (dados estruturados), com endereço, telefone e horário das duas lojas.
+
+Depois de publicar:
+1. Entre no [Google Search Console](https://search.google.com/search-console), adicione o site como "Prefixo do URL" e escolha a verificação por "Tag HTML".
+2. Copie só o código de dentro de `content="..."` e coloque na variável `GOOGLE_VERIFICACAO` do Railway. Espere o site reiniciar e clique em Verificar.
+3. Em "Sitemaps", envie `sitemap.xml`.
+4. No Perfil da Empresa no Google de cada loja, coloque o link do site.
